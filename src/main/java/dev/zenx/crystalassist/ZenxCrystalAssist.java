@@ -4,9 +4,11 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -65,9 +67,33 @@ public final class ZenxCrystalAssist implements ClientModInitializer {
             );
             return ActionResult.PASS;
         });
+
+        // When a Wind Charge is used while grounded, look upward and select a pearl.
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (!enabled || !world.isClient() || player != MinecraftClient.getInstance().player
+                    || !player.isOnGround() || !player.getStackInHand(hand).isOf(Items.WIND_CHARGE)) {
+                return ActionResult.PASS;
+            }
+
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.execute(() -> {
+                if (client.player != player) return;
+
+                player.setPitch(-80.0F);
+                int pearlSlot = findHotbarItem(client, Items.ENDER_PEARL);
+                if (pearlSlot >= 0) {
+                    player.getInventory().setSelectedSlot(pearlSlot);
+                    player.sendMessage(Text.literal("§b[ZENX] Looking upward • Ender Pearl selected."), true);
+                } else {
+                    player.sendMessage(Text.literal("§e[ZENX] Looking upward • No Ender Pearl in hotbar."), true);
+                }
+            });
+
+            return ActionResult.PASS;
+        });
     }
 
-    private static int findHotbarItem(MinecraftClient client, net.minecraft.item.Item item) {
+    private static int findHotbarItem(MinecraftClient client, Item item) {
         if (client.player == null) return -1;
 
         for (int slot = 0; slot < 9; slot++) {
