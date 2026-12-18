@@ -2,6 +2,10 @@
 
 Client-side Fabric helper for Minecraft **1.21.11**.
 
+## Commands
+- `/crystalplace on` enables the helper (enabled by default).
+- `/crystalplace off` disables the helper.
+
 ## Current features
 - Detects when you left-click another player.
 - Selects the first End Crystal found in the hotbar.
