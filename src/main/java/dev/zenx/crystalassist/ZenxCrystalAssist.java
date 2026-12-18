@@ -1,6 +1,8 @@
 package dev.zenx.crystalassist;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -13,10 +15,27 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public final class ZenxCrystalAssist implements ClientModInitializer {
+    private static boolean enabled = true;
+
     @Override
     public void onInitializeClient() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(ClientCommandManager.literal("crystalplace")
+                        .then(ClientCommandManager.literal("on").executes(context -> {
+                            enabled = true;
+                            context.getSource().sendFeedback(Text.literal("§a[ZENX] CrystalPlace enabled."));
+                            return 1;
+                        }))
+                        .then(ClientCommandManager.literal("off").executes(context -> {
+                            enabled = false;
+                            context.getSource().sendFeedback(Text.literal("§c[ZENX] CrystalPlace disabled."));
+                            return 1;
+                        }))
+                )
+        );
+
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
-            if (!world.isClient() || player != MinecraftClient.getInstance().player) {
+            if (!enabled || !world.isClient() || player != MinecraftClient.getInstance().player) {
                 return ActionResult.PASS;
             }
 
