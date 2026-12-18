@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "zenx_crystal_assist",
+  "version": "${version}",
+  "name": "ZENX Crystal Assist",
+  "description": "A lightweight Crystal PvP helper for Minecraft 1.21.11.",
+  "authors": ["HORIZONEMC"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.zenx.crystalassist.ZenxCrystalAssist"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
